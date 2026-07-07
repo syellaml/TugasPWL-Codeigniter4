@@ -10,18 +10,19 @@ use App\Models\TransactionDetailModel;
 
 class TransaksiController extends BaseController
 {
-    protected $transactionModel;
-    protected $transactionDetailModel;
-    private $token;
+    // Menambahkan type hinting agar Intelephense mengenali tipe datanya
+    protected TransactionModel $transactionModel;
+    protected TransactionDetailModel $transactionDetailModel;
+    private string $token;
 
     function __construct()
     {  
         $this->transactionModel = new TransactionModel(); 
         $this->transactionDetailModel = new TransactionDetailModel(); 
-        $this->token = env('MY_API_KEY');
+        $this->token = (string) env('MY_API_KEY');
     }
 
-    private function authenticate()
+    private function authenticate(): bool
     {
         $header = $this->request->getHeaderLine('Authorization');
 
@@ -36,7 +37,7 @@ class TransaksiController extends BaseController
         return $matches[1] === $this->token;
     }
 
-    private function unauthorized()
+    private function unauthorized(): ResponseInterface
     {
         return $this->response
                     ->setStatusCode(401)
@@ -46,7 +47,7 @@ class TransaksiController extends BaseController
         ]);
     }
 
-    public function index()
+    public function index(): ResponseInterface
     {
         if (! $this->authenticate()) {
             return $this->unauthorized();
